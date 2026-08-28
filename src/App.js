@@ -1,10 +1,16 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { raids } from './data/raids';
 import { getStoredTheme, storeTheme, themes } from './themes';
 import {
   calculateCpm,
   calculateGateResult,
+  calculateRequiredDps,
+  calculateShareDetailTable,
+  formatDps,
+  formatDpsShort,
   formatEok,
+  formatEokInt,
+  formatSharePercent,
   parseBattleSeconds,
   toEok,
 } from './utils/calc';
@@ -28,6 +34,7 @@ function App() {
   const [raidId, setRaidId] = useState(raids[0].id);
   const [difficultyId, setDifficultyId] = useState(raids[0].difficulties[0].id);
   const [gateInputs, setGateInputs] = useState({});
+  const [showShareDetail, setShowShareDetail] = useState(false);
   const [cpmInput, setCpmInput] = useState({
     minutes: '',
     seconds: '',
@@ -199,30 +206,115 @@ function App() {
             </section>
 
             <section className="panel cuts-panel" aria-label="관문별 컷">
-              <h2 className="section-title">관문별 컷</h2>
-              <div className="cuts-grid">
-                {difficulty.gates.map((gate) => (
-                  <div key={gate.id} className="cut-block">
-                    <h3 className="cut-gate">{gate.name}</h3>
-                    <dl className="cut-list">
-                      <div>
-                        <dt>강투컷</dt>
-                        <dd>{formatEok(gate.gangtu)}</dd>
-                      </div>
-                      <div>
-                        <dt>잔혈컷</dt>
-                        <dd>{formatEok(gate.janhyul)}</dd>
-                      </div>
-                      <div>
-                        <dt>1인분컷</dt>
-                        <dd>{formatEok(gate.oneShare)}</dd>
-                      </div>
-                    </dl>
-                  </div>
-                ))}
+              <div className="section-title-row">
+                <h2 className="section-title">관문별 컷 · 요구 DPS</h2>
+                <button
+                  type="button"
+                  className={`detail-toggle ${showShareDetail ? 'active' : ''}`}
+                  aria-expanded={showShareDetail}
+                  onClick={() => setShowShareDetail((open) => !open)}
+                >
+                  {showShareDetail ? '접기' : '상세보기'}
+                </button>
               </div>
+              <div className="cuts-grid">
+                {difficulty.gates.map((gate) => {
+                  const required = calculateRequiredDps(gate);
+                  return (
+                    <div key={gate.id} className="cut-block">
+                      <div className="cut-gate-row">
+                        <h3 className="cut-gate">{gate.name}</h3>
+                        <span className="cut-time">
+                          {required
+                            ? `제한 ${required.clearTimeLabel}`
+                            : '제한 없음'}
+                        </span>
+                      </div>
+                      <dl className="cut-list">
+                        <div>
+                          <dt>잔혈컷</dt>
+                          <dd className="cut-dmg">{formatEok(gate.janhyul)}</dd>
+                          <dd className="cut-dps">
+                            {required ? formatDps(required.janhyul) : '—'}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>강투컷</dt>
+                          <dd className="cut-dmg">{formatEok(gate.gangtu)}</dd>
+                          <dd className="cut-dps">
+                            {required ? formatDps(required.gangtu) : '—'}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>1인분컷</dt>
+                          <dd className="cut-dmg">{formatEok(gate.oneShare)}</dd>
+                          <dd className="cut-dps">
+                            {required ? formatDps(required.oneShare) : '—'}
+                          </dd>
+                        </div>
+                      </dl>
+                      {!required && (
+                        <p className="dps-na">타임 제한 없음 · DPS 계산 제외</p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              {showShareDetail && (
+                <div className="share-detail" aria-label="딜지분 상세">
+                  <div className="share-detail-scroll">
+                    <table className="share-table">
+                      <thead>
+                        <tr>
+                          <th rowSpan={2} className="share-col">
+                            딜지분
+                          </th>
+                          {difficulty.gates.map((gate) => (
+                            <th key={gate.id} colSpan={2}>
+                              {gate.name}
+                            </th>
+                          ))}
+                        </tr>
+                        <tr>
+                          {difficulty.gates.map((gate) => (
+                            <Fragment key={gate.id}>
+                              <th>딜량/억</th>
+                              <th>DPS</th>
+                            </Fragment>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {calculateShareDetailTable(
+                          difficulty.gates,
+                          raid.partySize
+                        ).map((row) => (
+                          <tr
+                            key={row.pct}
+                            className={row.tone ? `tone-${row.tone}` : undefined}
+                          >
+                            <th scope="row">{formatSharePercent(row.pct)}</th>
+                            {row.cells.map((cell, i) => (
+                              <Fragment key={difficulty.gates[i].id}>
+                                <td>{formatEokInt(cell.damage)}</td>
+                                <td>{formatDpsShort(cell.dps)}</td>
+                              </Fragment>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="share-legend">
+                    <span className="legend-swatch gangtu">강투</span>
+                    <span className="legend-swatch oneshare">1인분</span>
+                    <span className="legend-swatch janhyul">잔혈</span>
+                  </p>
+                </div>
+              )}
               <p className="hint">
-                1인분컷은 딜러 {raid.partySize === 8 ? 6 : 3}명 기준 · 강투{' '}
+                요구 DPS = 컷 ÷ 제한시간(초) · 단위 억/초 · 1인분컷은 딜러{' '}
+                {raid.partySize === 8 ? 6 : 3}명 기준 · 강투{' '}
                 {raid.partySize === 8 ? '15%' : '30%'} 이상 · 잔혈{' '}
                 {raid.partySize === 8 ? '20%' : '40%'} 이상 · 미만은 투사
               </p>

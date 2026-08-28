@@ -78,3 +78,97 @@ export function calculateCpm(casts, battleSeconds) {
   if (!Number.isFinite(battleSeconds) || battleSeconds <= 0) return null;
   return casts / (battleSeconds / 60);
 }
+
+/** 초 → MM:SS */
+export function formatClearTime(seconds) {
+  if (seconds == null || !Number.isFinite(seconds) || seconds <= 0) return null;
+  const m = Math.floor(seconds / 60);
+  const s = Math.round(seconds % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+/**
+ * 제한 시간 기준 요구 DPS (억/초)
+ * 투사는 강투 미만이므로 gangtuDps가 상한
+ */
+export function calculateRequiredDps(gate) {
+  const sec = gate.clearTimeSeconds;
+  if (sec == null || !Number.isFinite(sec) || sec <= 0) return null;
+  const gangtu = gate.gangtu / sec;
+  return {
+    clearTimeLabel: formatClearTime(sec),
+    janhyul: gate.janhyul / sec,
+    gangtu,
+    oneShare: gate.oneShare / sec,
+    tusaCeiling: gangtu,
+  };
+}
+
+export function formatDps(eokPerSec) {
+  if (eokPerSec == null || !Number.isFinite(eokPerSec)) return '—';
+  return `${eokPerSec.toFixed(3)}억/초`;
+}
+
+function roundSharePercent(pct) {
+  return Math.floor(pct * 10 + 1e-8) / 10;
+}
+
+/** 상세표에 넣을 딜지분 % 목록 (1% 단위 + 1인분 소수 지분) */
+export function getShareDetailPercents(partySize) {
+  const dealerCount = DEALER_COUNTS[partySize];
+  const thresholds = GRADE_THRESHOLDS[partySize];
+  const oneSharePct = roundSharePercent(100 / dealerCount);
+  const start = partySize === 8 ? 10 : 20;
+  const end = partySize === 8 ? 30 : 50;
+  const percents = [];
+  for (let p = start; p <= end; p += 1) percents.push(p);
+  if (!Number.isInteger(oneSharePct) && oneSharePct > start && oneSharePct < end) {
+    percents.push(oneSharePct);
+    percents.sort((a, b) => a - b);
+  }
+  return { percents, oneSharePct, thresholds, dealerCount };
+}
+
+/**
+ * 관문별 딜지분 상세 표
+ * 딜량 = 1인분컷 × 딜러 수 × 지분%
+ * DPS = 딜량 ÷ 제한시간(초)
+ */
+export function calculateShareDetailTable(gates, partySize) {
+  const { percents, oneSharePct, thresholds, dealerCount } =
+    getShareDetailPercents(partySize);
+
+  const rows = percents.map((pct) => {
+    let tone = null;
+    if (Math.abs(pct - oneSharePct) < 0.05) tone = 'oneshare';
+    else if (pct === thresholds.janhyul) tone = 'janhyul';
+    else if (pct === thresholds.gangtu) tone = 'gangtu';
+
+    const cells = gates.map((gate) => {
+      const damage = gate.oneShare * dealerCount * (pct / 100);
+      const dps =
+        gate.clearTimeSeconds != null && gate.clearTimeSeconds > 0
+          ? damage / gate.clearTimeSeconds
+          : null;
+      return { damage, dps };
+    });
+
+    return { pct, tone, cells };
+  });
+
+  return rows;
+}
+
+export function formatSharePercent(pct) {
+  return Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(1)}%`;
+}
+
+export function formatEokInt(eok) {
+  if (eok == null || !Number.isFinite(eok)) return '—';
+  return Math.round(eok).toLocaleString('ko-KR');
+}
+
+export function formatDpsShort(eokPerSec) {
+  if (eokPerSec == null || !Number.isFinite(eokPerSec)) return '—';
+  return eokPerSec.toFixed(1);
+}

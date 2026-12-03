@@ -37,15 +37,33 @@ export function databaseConfig(env = process.env) {
 }
 export function databaseTlsDiagnostics(env = process.env) {
   const result = {
-    version: "duo-tls-v2",
+    version: "duo-tls-v3",
     caConfigured: Boolean(env.DUO_DB_CA?.trim()),
   };
+  let config;
   try {
-    const config = databaseConfig(env);
+    config = databaseConfig(env);
+  } catch {
+    return { ...result, caStatus: "invalid-connection-config" };
+  }
+  try {
     const certificates =
       config.ssl.ca?.match(
         /-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/g,
       ) || [];
+    result.certificateCount = certificates.length;
+    result.lineBreakCount = (config.ssl.ca?.match(/\n/g) || []).length;
+    result.base64BodyValid = certificates.every((pem) => {
+      const body = pem
+        .replace("-----BEGIN CERTIFICATE-----", "")
+        .replace("-----END CERTIFICATE-----", "")
+        .replace(/\s/g, "");
+      return (
+        body.length > 0 &&
+        body.length % 4 === 0 &&
+        /^[A-Za-z0-9+/]+={0,2}$/.test(body)
+      );
+    });
     const parsed = certificates.map((pem) => new X509Certificate(pem));
     return {
       ...result,
@@ -59,8 +77,12 @@ export function databaseTlsDiagnostics(env = process.env) {
         ".pooler.supabase.com",
       ),
     };
-  } catch {
-    return { ...result, caStatus: "invalid-config-or-certificate" };
+  } catch (error) {
+    const parseCode =
+      typeof error.code === "string" && /^ERR_[A-Z0-9_]+$/.test(error.code)
+        ? error.code
+        : "CERTIFICATE_PARSE_FAILED";
+    return { ...result, caStatus: "invalid-certificate", parseCode };
   }
 }
 export async function transaction(run) {

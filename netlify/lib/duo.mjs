@@ -16,7 +16,14 @@ export function databaseConfig(env = process.env) {
   }
   const ca = env.DUO_DB_CA?.trim()
     .replace(/\\r\\n/g, "\n")
-    .replace(/\\n/g, "\n");
+    .replace(/\\n/g, "\n")
+    .replace(
+      /-----BEGIN CERTIFICATE-----([A-Za-z0-9+/=\s]+)-----END CERTIFICATE-----/g,
+      (_, body) => {
+        const lines = body.replace(/\s/g, "").match(/.{1,64}/g) || [];
+        return `-----BEGIN CERTIFICATE-----\n${lines.join("\n")}\n-----END CERTIFICATE-----`;
+      },
+    );
   requireValue(
     !ca ||
       (ca.startsWith("-----BEGIN CERTIFICATE-----") &&
@@ -37,7 +44,7 @@ export function databaseConfig(env = process.env) {
 }
 export function databaseTlsDiagnostics(env = process.env) {
   const result = {
-    version: "duo-tls-v3",
+    version: "duo-tls-v4",
     caConfigured: Boolean(env.DUO_DB_CA?.trim()),
   };
   let config;

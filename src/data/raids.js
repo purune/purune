@@ -4,6 +4,7 @@
 export const raids = [
   {
     id: 'belgardin',
+    image: '/images/raids/belgardin.webp',
     name: '죽음의 계율자, 벨가르딘',
     partySize: 8,
     difficulties: [
@@ -77,6 +78,7 @@ export const raids = [
   },
   {
     id: 'serka',
+    image: '/images/raids/serka.webp',
     name: '고통의 마녀, 세르카',
     partySize: 4,
     difficulties: [
@@ -150,6 +152,7 @@ export const raids = [
   },
   {
     id: 'horizon',
+    image: '/images/raids/horizon.webp',
     name: '지평의 성당',
     partySize: 4,
     difficulties: [

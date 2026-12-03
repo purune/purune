@@ -5,9 +5,12 @@ import App from './App';
 import reportWebVitals from './reportWebVitals';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
+const Entry = /^\/loa\/duo\/?$/.test(window.location.pathname)
+  ? React.lazy(() => import('./features/duo/DuoApp'))
+  : App;
 root.render(
   <React.StrictMode>
-    <App />
+    <React.Suspense fallback={null}><Entry /></React.Suspense>
   </React.StrictMode>
 );
 

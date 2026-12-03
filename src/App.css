@@ -27,8 +27,8 @@
   --tusa-soft: rgba(154, 173, 163, 0.16);
   --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
   --select-arrow: %238fa399;
-  --font-display: 'Syne', sans-serif;
-  --font-body: 'IBM Plex Sans KR', sans-serif;
+  --font-display: 'Pretendard', sans-serif;
+  --font-body: 'Pretendard', sans-serif;
   --radius: 14px;
 }
 
@@ -966,3 +966,120 @@ select {
     align-items: flex-start;
   }
 }
+
+.calculator-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.duo-entry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  overflow: hidden;
+}
+.duo-entry img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.duo-entry:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.duo-entry:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .calculator-links .tabs { flex: 1; min-width: 0; }
+}
+
+.app-overview .main,.app-overview .topbar,.app-overview .hero,.app-overview .footer {width:min(1480px,100%);}
+.cuts-overview {display:grid;gap:20px;}
+.overview-raid>h2 {margin-bottom:18px;}
+.overview-raid>h2 small {font-size:12px;color:var(--muted);font-weight:400;}
+.overview-difficulties {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start;}
+.overview-difficulty {min-width:0;}
+.overview-difficulty h3 {font-size:15px;color:var(--accent);margin:0 0 10px;}
+.overview-table-scroll {overflow-x:auto;}
+.overview-cut-table {width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums;margin-bottom:16px;}
+.overview-cut-table th,.overview-cut-table td {padding:8px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;}
+.overview-cut-table th:first-child {text-align:left;}
+.overview-cut-table td strong,.overview-cut-table td small {display:block;}
+.overview-cut-table td strong {font-size:15px;line-height:1.4;font-weight:700;}
+.overview-cut-table td small {font-size:11px;color:var(--muted);margin-top:4px;}
+.overview-gangtu {color:var(--gangtu);}
+.overview-janhyul {color:var(--accent);}
+.overview-oneshare {color:var(--primary);}
+.overview-difficulty .share-table {font-size:11px;min-width:0;width:100%;}
+.overview-difficulty .share-table caption {text-align:left;color:var(--muted);font-size:11px;padding:0 0 8px;}
+@media(max-width:1150px) {.overview-difficulties{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:720px) {.overview-difficulties{grid-template-columns:1fr;}.calculator-links{flex-wrap:wrap;}.calculator-links .tabs{flex-wrap:wrap;}.tabs button{white-space:nowrap;}}
+.app-overview .hero {position:relative;padding-bottom:10px;}
+.overview-tools {margin-top:18px;}
+.overview-toolbar {display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;}
+.overview-raid-filters {display:flex;flex-wrap:wrap;gap:6px;}
+.overview-toolbar button,.overview-dialog button {font:inherit;font-size:12px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;color:var(--muted);background:var(--surface-strong);cursor:pointer;}
+.overview-raid-filters button {border-radius:20px;}
+.overview-raid-filters button[aria-pressed=true],.overview-toolbar button:hover {color:var(--accent);border-color:var(--accent);background:var(--accent-soft);}
+.overview-settings-button {flex-shrink:0;}
+.overview-dialog {color:var(--text);background:var(--bg-deep);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(560px,calc(100vw - 32px));max-height:85vh;overflow:auto;font-family:var(--font-body);}
+.overview-dialog::backdrop {background:#0009;backdrop-filter:blur(3px);}
+.overview-dialog-heading {display:flex;align-items:center;justify-content:space-between;}
+.overview-dialog-heading h2 {font-size:20px;margin:0;}
+.overview-dialog>p {font-size:13px;color:var(--muted);}
+.overview-dialog-list {display:grid;gap:12px;margin:20px 0;}
+.overview-dialog fieldset {border:1px solid var(--line);border-radius:8px;padding:12px;}
+.overview-dialog label {display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;}
+.overview-dialog input {accent-color:var(--accent);}
+.overview-difficulty-options {display:flex;flex-wrap:wrap;gap:18px;}
+.overview-dialog-actions {display:flex;gap:8px;justify-content:flex-end;}
+.overview-dialog .overview-apply {color:var(--accent);border-color:var(--accent);}
+.overview-toolbar button:focus-visible,.overview-dialog button:focus-visible {outline:2px solid var(--accent);outline-offset:3px;}
+@media(min-width:1100px) {.app-overview .hero{display:grid;grid-template-columns:minmax(300px,.65fr) 1fr;column-gap:28px;align-items:end;}.app-overview .hero .brand,.app-overview .hero .headline{grid-column:1/-1;}.app-overview .hero .lede{grid-column:1;}.overview-tools{grid-column:2;grid-row:3;}.overview-toolbar{margin-bottom:0;}}
+@media(max-width:650px){.overview-toolbar{flex-direction:column;}.overview-dialog{padding:18px;}}
+
+/* Let each selected difficulty occupy one shared layout column. */
+.cuts-overview {grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense;align-items:start;}
+.cuts-overview>.overview-toolbar,.cuts-overview>.panel:not(.overview-raid) {grid-column:1/-1;}
+.overview-raid {min-width:0;--overview-columns:3;grid-column:span var(--overview-columns);}
+.overview-raid.overview-count-1 {--overview-columns:1;}
+.overview-raid.overview-count-2 {--overview-columns:2;}
+.overview-raid .overview-difficulties {grid-template-columns:repeat(var(--overview-columns),minmax(0,1fr));}
+@media(max-width:1150px) {
+  .cuts-overview {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .overview-raid.overview-count-3 {--overview-columns:2;}
+}
+@media(max-width:720px) {
+  .cuts-overview {grid-template-columns:minmax(0,1fr);}
+  .overview-raid.overview-count-1,.overview-raid.overview-count-2,.overview-raid.overview-count-3 {--overview-columns:1;}
+}
+
+
+.overview-raid {--overview-padding:1.35rem;padding-top:0;overflow:hidden;}
+.overview-raid-heading {position:relative;isolation:isolate;display:flex;align-items:center;min-height:140px;padding:22px var(--overview-padding);margin:0 calc(-1 * var(--overview-padding)) 18px;overflow:hidden;}
+.overview-raid-heading img {position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 10%;filter:blur(1px);mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.35) 35%,#000 100%);-webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.35) 35%,#000 100%);pointer-events:none;}
+.overview-raid-heading .section-title {position:relative;margin:0;line-height:1.5;color:#f4f5f8;text-shadow:0 1px 8px #000,0 1px 3px #000;}
+.overview-raid-heading .section-title small {font-size:12px;color:#c5ccd7;font-weight:400;white-space:nowrap;}
+.overview-raid-heading:has(img) {background:#141820;}
+.overview-raid-heading:not(:has(img)) {min-height:80px;}
+@media(max-width:720px) {.overview-raid-heading{min-height:120px;}}
+
+.overview-raid-heading img {filter:none;}
+.overview-raid[data-raid='belgardin'] .overview-raid-heading img {object-position:50% 20%;}
+
+.select-panel.has-raid-image {padding-top:0;overflow:hidden;}
+.calculator-raid-heading {position:relative;isolation:isolate;display:flex;align-items:center;min-height:150px;margin:0 -1.35rem 20px;padding:24px 1.35rem;overflow:hidden;background:#141820;}
+.calculator-raid-heading img {position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 10%;mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.35) 35%,#000 100%);-webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.35) 35%,#000 100%);pointer-events:none;}
+.select-panel[data-raid='belgardin'] .calculator-raid-heading img {object-position:50% 20%;}
+.calculator-raid-heading h2 {font-family:var(--font-body);font-size:22px;line-height:1.4;color:#f4f5f8;margin:0 0 6px;text-shadow:0 1px 8px #000;}
+.calculator-raid-heading span {font-size:12px;color:#c5ccd7;text-shadow:0 1px 5px #000;}
+@media(max-width:600px) {.calculator-raid-heading{min-height:125px;}.calculator-raid-heading h2{font-size:18px;}}

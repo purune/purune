@@ -15,6 +15,7 @@ import {
   toEok,
 } from './utils/calc';
 import './App.css';
+import CutsOverview from './CutsOverview';
 
 const emptyGateInput = () => ({
   minutes: '',
@@ -25,12 +26,13 @@ const emptyGateInput = () => ({
 });
 
 function App() {
+  const [overviewTools, setOverviewTools] = useState(null);
   const [theme, setTheme] = useState(() => {
     const initial = getStoredTheme();
     document.documentElement.setAttribute('data-theme', initial);
     return initial;
   });
-  const [tab, setTab] = useState('share');
+  const [tab, setTab] = useState('overview');
   const [raidId, setRaidId] = useState(raids[0].id);
   const [difficultyId, setDifficultyId] = useState(raids[0].difficulties[0].id);
   const [gateInputs, setGateInputs] = useState({});
@@ -106,12 +108,15 @@ function App() {
       : null;
 
   return (
-    <div className="app">
+    <div className={'app' + (tab === 'overview' ? ' app-overview' : '')}>
       <div className="bg-glow" aria-hidden="true" />
       <div className="bg-grid" aria-hidden="true" />
 
       <div className="topbar">
+        <div className="calculator-links">
         <nav className="tabs" aria-label="기능 탭">
+          <button type="button" className={tab === 'overview' ? 'active' : ''}
+            onClick={() => setTab('overview')}>컷 한눈에 보기</button>
           <button
             type="button"
             className={tab === 'share' ? 'active' : ''}
@@ -127,6 +132,10 @@ function App() {
             CPM 계산기
           </button>
         </nav>
+        <a className="duo-entry" href="/loa/duo" aria-label="주간 숙제 관리" title="주간 숙제 관리">
+          <img src={process.env.PUBLIC_URL + '/favicon.ico'} alt="" />
+        </a>
+        </div>
 
         <div className="theme-picker" role="group" aria-label="테마 선택">
           {themes.map((t) => (
@@ -150,19 +159,30 @@ function App() {
       <header className="hero">
         <p className="brand">PURUNE</p>
         <h1 className="headline">
-          {tab === 'share' ? '레이드 딜 지분 계산기' : 'CPM 계산기'}
+          {tab === 'share' ? '레이드 딜 지분 계산기' : tab === 'overview' ? '컷 한눈에 보기' : 'CPM 계산기'}
         </h1>
         <p className="lede">
           {tab === 'share'
             ? '관문별 컷과 내 딜을 비교해 지분·인분·등급·CPM을 바로 확인하세요.'
+            : tab === 'overview' ? '모든 레이드의 난이도·관문별 컷과 요구 DPS를 비교하세요.'
             : '전투 시간과 스킬 시전 횟수만 입력하면 CPM을 계산합니다.'}
         </p>
+        {tab === 'overview' && <div className="overview-tools" ref={setOverviewTools} />}
       </header>
 
       <main className="main">
         {tab === 'share' ? (
           <>
-            <section className="panel select-panel" aria-label="레이드 선택">
+            <section className={'panel select-panel' + (raid.image ? ' has-raid-image' : '')} data-raid={raid.id} aria-label="레이드 선택">
+              {raid.image && (
+                <div className="calculator-raid-heading">
+                  <img src={process.env.PUBLIC_URL + raid.image} alt="" width="1000" height="562" />
+                  <div>
+                    <h2>{raid.name}</h2>
+                    <span>{difficulty.name} · {raid.partySize}인</span>
+                  </div>
+                </div>
+              )}
               <div className="field-row">
                 <label className="field">
                   <span className="field-label">레이드</span>
@@ -193,16 +213,6 @@ function App() {
                 </label>
               </div>
 
-              <div className="meta-line">
-                <span>{raid.name}</span>
-                <span className="dot" />
-                <span>{difficulty.name}</span>
-                <span className="dot" />
-                <span>
-                  {raid.partySize}인 (딜러 {raid.partySize === 8 ? 6 : 3} · 서폿{' '}
-                  {raid.partySize === 8 ? 2 : 1})
-                </span>
-              </div>
             </section>
 
             <section className="panel cuts-panel" aria-label="관문별 컷">
@@ -504,7 +514,7 @@ function App() {
             </section>
           </>
         ) : (
-          <section className="panel cpm-panel" aria-label="CPM 계산">
+          tab === 'overview' ? <CutsOverview toolbarTarget={overviewTools} /> : <section className="panel cpm-panel" aria-label="CPM 계산">
             <h2 className="section-title">CPM 계산</h2>
             <div className="cpm-grid">
               <div className="field">

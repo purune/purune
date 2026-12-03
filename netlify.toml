@@ -1,6 +1,16 @@
 [build]
   command = "npm run build"
   publish = "build"
+
+[dev]
+  framework = "#custom"
+  command = "node scripts/start-local.cjs"
+  targetPort = 3000
+  port = 8888
+
+[functions."duo"]
+  node_bundler = "esbuild"
+  external_node_modules = ["pg"]
   
 [[redirects]]
   from = "/*"

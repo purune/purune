@@ -7,22 +7,36 @@ export const digest = (value) =>
 export function requireValue(condition, message, status = 400) {
   if (!condition) throw Object.assign(new Error(message), { status });
 }
-export async function transaction(run) {
+export function databaseConfig(env = process.env) {
+  requireValue(env.DUO_DATABASE_URL, '서버 DB 연결 설정이 필요합니다.', 503);
+  const address = new URL(env.DUO_DATABASE_URL.trim());
+  // pg otherwise replaces the explicit ssl object, including its CA.
+  for (const name of ['ssl', 'sslmode', 'sslcert', 'sslkey', 'sslrootcert']) {
+    address.searchParams.delete(name);
+  }
+  const ca = env.DUO_DB_CA?.trim()
+    .replace(/\\r\\n/g, '\n')
+    .replace(/\\n/g, '\n');
   requireValue(
-    process.env.DUO_DATABASE_URL,
-    '서버 DB 연결 설정이 필요합니다.',
+    !ca ||
+      (ca.startsWith('-----BEGIN CERTIFICATE-----') &&
+        ca.endsWith('-----END CERTIFICATE-----')),
+    'DUO_DB_CA에 인증서 파일 경로 대신 BEGIN/END를 포함한 인증서 본문 전체를 입력해 주세요.',
     503,
   );
-  pool ??= new pg.Pool({
-    connectionString: process.env.DUO_DATABASE_URL,
+  return {
+    connectionString: address.toString(),
     max: 2,
     ssl: {
       rejectUnauthorized: true,
-      ca: process.env.DUO_DB_CA?.replace(/\\n/g, '\n'),
+      ca: ca || undefined,
     },
     connectionTimeoutMillis: 7000,
     idleTimeoutMillis: 10000,
-  });
+  };
+}
+export async function transaction(run) {
+  pool ??= new pg.Pool(databaseConfig());
   const client = await pool.connect();
   try {
     await client.query('begin');
